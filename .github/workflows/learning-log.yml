@@ -1,23 +1,19 @@
-name: Daily Workflow
-
+name: learning-log
 on:
-  workflow_dispatch:
-  push:
-    branches:
-      - main
-
+  schedule:
+    - cron: '19 2 * * *'   # 09:19 giờ VN mỗi ngày
+  workflow_dispatch:        # cho phép bấm chạy tay để thử
+permissions:
+  contents: write
 jobs:
-  daily-task:
+  log:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v5
-
-      - name: Show repository information
-        run: |
-          echo "Repository: $GITHUB_REPOSITORY"
-          echo "Workflow started successfully!"
-          echo "Current date: $(date -u)"
-
-      - name: List repository files
-        run: ls -la
+      - uses: actions/checkout@v5
+      - run: |
+          echo "- $(TZ=Asia/Ho_Chi_Minh date '+%Y-%m-%d %H:%M')" >> log.md
+          git config user.name "nhungdl"
+          git config user.email "132341600+nhungdl@users.noreply.github.com"
+          git add log.md
+          git commit -m "Daily log $(TZ=Asia/Ho_Chi_Minh date +%F)"
+          git push
